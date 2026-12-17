@@ -32,9 +32,26 @@ inputs:
 
   # ── 1:1 with `rune cast` flags (all optional) ──────────────────────────
   namespace:
-    description: 'Namespace to deploy into (-n / --namespace).'
+    description: |
+      Namespace for the release, and for resources that don't name one. From
+      v0.0.1-dev.154, the cast fails if a resource names another one; see
+      override-namespace. Maps to: rune cast -n / --namespace.
     required: false
     default: ''
+  override-namespace:
+    description: |
+      Put every resource in `namespace`, also those that name another one, as
+      rune did before v0.0.1-dev.154. Needs that version or later.
+      Maps to: rune cast --override-namespace.
+    required: false
+    default: 'false'
+  move:
+    description: |
+      Let resources move to another namespace. This deletes the old ones,
+      volumes included, and doesn't move their data. Needs v0.0.1-dev.154 or
+      later. Maps to: rune cast --move.
+    required: false
+    default: 'false'
   values:
     description: |
       Values file(s) to merge. Multi-line strings are split on newline
@@ -153,6 +170,8 @@ runs:
         RUNE_TOKEN:            ${{ inputs.token }}
         INPUT_SOURCE:          ${{ inputs.source }}
         INPUT_NAMESPACE:       ${{ inputs.namespace }}
+        INPUT_OVERRIDE_NS:     ${{ inputs.override-namespace }}
+        INPUT_MOVE:            ${{ inputs.move }}
         INPUT_VALUES:          ${{ inputs.values }}
         INPUT_SET:             ${{ inputs.set }}
         INPUT_TAG:             ${{ inputs.tag }}
@@ -217,6 +236,8 @@ runs:
         }
 
         push_string  --namespace        "$INPUT_NAMESPACE"
+        push_bool    --override-namespace "$INPUT_OVERRIDE_NS"
+        push_bool    --move             "$INPUT_MOVE"
         push_repeated -f                "$INPUT_VALUES"
         push_repeated --set             "$INPUT_SET"
         push_string  --tag              "$INPUT_TAG"
