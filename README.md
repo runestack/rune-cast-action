@@ -116,7 +116,14 @@ the cast fails if that isn't `namespace`. Nothing is applied. To fix it:
 - **If you can't change the files**, set `override-namespace: true`. Existing
   releases then stay where they are.
 
+If you don't set `namespace`, the one in `runeset.yaml` now counts too. If the
+release is already in `default`, where rune put it before, the cast fails and
+says how to keep it there.
+
 `version` defaults to `latest`, so this can start without a change on your side.
+If you pin an older `version`, raise it when the server gets `v0.0.1-dev.154`:
+the older CLI still ignores the namespaces in your files, and the server refuses
+a cast that would move resources because of that.
 
 ### Action-only
 
