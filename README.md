@@ -84,7 +84,9 @@ action grows the matching input. Source of truth: `rune cast --help`.
 
 | Input              | CLI flag                          | Notes                                                       |
 |--------------------|-----------------------------------|-------------------------------------------------------------|
-| `namespace`        | `-n / --namespace`                |                                                             |
+| `namespace`        | `-n / --namespace`                | For the release, and for resources that don't name one. See [Namespaces](#namespaces). |
+| `override-namespace` | `--override-namespace`          | Put every resource in `namespace`, whatever the file says. From `v0.0.1-dev.154`. |
+| `move`             | `--move`                          | Let resources move to another namespace. Deletes the old ones, **volumes included**. From `v0.0.1-dev.154`. |
 | `values`           | `-f / --values` (repeatable)      | Multi-line input → one `-f` per non-blank line.             |
 | `set`              | `--set` (repeatable)              | Multi-line input → one `--set` per non-blank line.          |
 | `tag`              | `--tag`                           |                                                             |
@@ -102,6 +104,26 @@ action grows the matching input. Source of truth: `rune cast --help`.
 | `output`           | `-o / --output`                   | `json` for a machine-readable plan + result. Also exposed as the `result` output. |
 
 Boolean inputs accept `true` / `false` (and `1` / `0` / `yes` / `no`).
+
+### Namespaces
+
+Before `v0.0.1-dev.154`, rune put everything in `namespace` and ignored the
+namespaces in your files. From that version a resource goes where it says, and
+the cast fails if that isn't `namespace`. Nothing is applied. To fix it:
+
+- **To deploy the same files to several namespaces**, leave `namespace` out of
+  them, or write `namespace: "{{ context:namespace }}"`.
+- **If you can't change the files**, set `override-namespace: true`. Existing
+  releases then stay where they are.
+
+If you don't set `namespace`, the one in `runeset.yaml` now counts too. If the
+release is already in `default`, where rune put it before, the cast fails and
+says how to keep it there.
+
+`version` defaults to `latest`, so this can start without a change on your side.
+If you pin an older `version`, raise it when the server gets `v0.0.1-dev.154`:
+the older CLI still ignores the namespaces in your files, and the server refuses
+a cast that would move resources because of that.
 
 ### Action-only
 
